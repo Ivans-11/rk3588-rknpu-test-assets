@@ -1,0 +1,41 @@
+name: Build release assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake cpio curl g++-aarch64-linux-gnu \
+            gcc-aarch64-linux-gnu gzip libc6-dev-arm64-cross \
+            libstdc++-11-dev-arm64-cross mtools p7zip-full parted \
+            python3-pip
+          python3 -m pip install gdown==5.2.0
+      - name: Build assets
+        run: ./scripts/build-release.sh
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != tag ]; then
+            tag="${INPUT_TAG}"
+          fi
+          gh release create "${tag}" release/* --generate-notes
