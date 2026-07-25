@@ -4,10 +4,6 @@ set -eu
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 build_dir=${BUILD_DIR:-$repo_dir/build}
 release_dir=$repo_dir/release
-archive_name=Orangepi5plus_1.2.0_ubuntu_jammy_server_linux6.1.43.7z
-image_name=Orangepi5plus_1.2.0_ubuntu_jammy_server_linux6.1.43.img
-archive=${ORANGEPI_ARCHIVE:-$build_dir/$archive_name}
-sevenzip=${SEVENZIP:-7z}
 cc=${CC:-aarch64-linux-gnu-gcc}
 cxx=${CXX:-aarch64-linux-gnu-g++}
 rknn_commit=42aa1d426c0a9e0869b6374edba009f7208a1926
@@ -31,37 +27,23 @@ check_hash()
     echo "$1  $2" | sha256sum -c -
 }
 
-for command in cmake cpio curl gzip mcopy parted sha256sum tar "$cc" "$cxx"; do
+for command in cmake cpio curl gzip sha256sum tar "$cc" "$cxx"; do
     require_command "$command"
 done
-require_command "$sevenzip"
 
 mkdir -p "$build_dir/downloads" "$release_dir"
-if test ! -f "$archive"; then
-    require_command gdown
-    gdown 1fT2WvroZ-e0-2tT4LbE379EMPrqUl-Iv -O "$archive"
-fi
-check_hash 8940d798ea2ed5082b8e3c9c4b5d03e3213493d53878bd973fa99499bf5b1dc1 "$archive"
-
-rm -rf "$build_dir/orangepi" "$build_dir/app" "$jpeg_source" \
-    "$jpeg_build" \
+rm -rf "$build_dir/app" "$jpeg_source" "$jpeg_build" \
     "$build_dir/rootfs" "$release_dir"
-mkdir -p "$build_dir/orangepi" "$build_dir/app" "$build_dir/rootfs" \
-    "$release_dir"
+mkdir -p "$build_dir/app" "$build_dir/rootfs" "$release_dir"
 
-"$sevenzip" x -y -o"$build_dir/orangepi" "$archive" "$image_name" >/dev/null
-image=$build_dir/orangepi/$image_name
-boot_offset=$(parted -sm "$image" unit B print | \
-    awk -F: '$1 == "1" { sub(/B$/, "", $2); print $2 }')
-mcopy -o -i "$image@@$boot_offset" ::/Image \
+install -m 0644 "$repo_dir/kernel/Image-6.1.43-rockchip-rk3588" \
     "$release_dir/Image-6.1.43-rockchip-rk3588"
-mcopy -o -i "$image@@$boot_offset" ::/config-6.1.43-rockchip-rk3588 \
+install -m 0644 "$repo_dir/kernel/config-6.1.43-rockchip-rk3588" \
     "$release_dir/config-6.1.43-rockchip-rk3588"
 check_hash 23e766cb34bc26ebc4ca4361a2ee7041ce1264ba29b43e146f8030a9bb3e324f \
     "$release_dir/Image-6.1.43-rockchip-rk3588"
 check_hash ece10db9b7148bf09838d4d2fcafb223d5ef76d5c54434aaaa40249218b45f28 \
     "$release_dir/config-6.1.43-rockchip-rk3588"
-rm -rf "$build_dir/orangepi"
 
 if test ! -f "$rknn_runtime"; then
     curl -L --fail --silent --show-error \

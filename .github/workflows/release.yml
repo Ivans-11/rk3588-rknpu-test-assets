@@ -24,9 +24,7 @@ jobs:
           sudo apt-get install -y \
             cmake cpio curl g++-aarch64-linux-gnu \
             gcc-aarch64-linux-gnu gzip libc6-dev-arm64-cross \
-            libstdc++-11-dev-arm64-cross mtools p7zip-full parted \
-            python3-pip
-          python3 -m pip install gdown==5.2.0
+            libstdc++-11-dev-arm64-cross
       - name: Build assets
         run: ./scripts/build-release.sh
       - name: Publish release
