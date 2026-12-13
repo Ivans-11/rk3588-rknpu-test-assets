@@ -130,9 +130,12 @@ find "$rootfs" -exec touch -h -d @1728000000 {} +
         2>/dev/null | gzip -n -9 > \
         "$release_dir/rk3588-rknpu-yolov8n-initramfs.cpio.gz"
 )
+"$repo_dir/scripts/build-llm.sh"
 (
     cd "$release_dir"
     sha256sum Image-6.1.43-rockchip-rk3588 \
         config-6.1.43-rockchip-rk3588 \
-        rk3588-rknpu-yolov8n-initramfs.cpio.gz > SHA256SUMS
+        rk3588-rknpu-yolov8n-initramfs.cpio.gz \
+        rk3588-rknpu-qwen3-initramfs.cpio.gz \
+        rk3588-rknpu-llm-sources.tar.gz > SHA256SUMS
 )

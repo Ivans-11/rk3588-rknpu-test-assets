@@ -22,9 +22,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            cmake cpio curl g++-aarch64-linux-gnu \
+            build-essential cmake cpio curl g++-aarch64-linux-gnu \
             gcc-aarch64-linux-gnu gzip libc6-dev-arm64-cross \
-            libstdc++-11-dev-arm64-cross
+            libstdc++-11-dev-arm64-cross libclang-dev pkg-config python3
       - name: Build assets
         run: ./scripts/build-release.sh
       - name: Publish release
